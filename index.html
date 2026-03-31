@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nifty 50 Decoded — Visual Business Model Explorer</title>
+  <meta name="description" content="Visually explore how India's top 50 companies make money. Business models, revenue flows, competitive moats, and strategies — explained simply." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #FAFAF7; --bg-card: #FFFFFF; --bg-elevated: #F4F3EF;
+      --text: #1A1A1A; --text-secondary: #6B6B6B; --text-dim: #9C9C9C;
+      --border: #E8E6E1; --border-light: #F0EDE8;
+      --accent: #FF6B35; --accent-soft: rgba(255,107,53,0.08);
+      --s-bank: #2563EB; --s-it: #7C3AED; --s-fmcg: #059669;
+      --s-energy: #DC2626; --s-auto: #D97706; --s-pharma: #0891B2;
+      --s-telecom: #E11D48; --s-metals: #78716C; --s-infra: #4F46E5;
+      --s-conglom: #B45309; --s-finance: #6D28D9; --s-power: #EA580C;
+      --s-services: #0D9488; --s-cement: #64748B; --s-defence: #374151;
+      --s-insurance: #9333EA; --s-consumer: #DB2777;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+      --shadow-hover: 0 8px 30px rgba(0,0,0,0.08);
+      --transition: 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Be Vietnam Pro',sans-serif; color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased; line-height:1.6; }
+    a { color:inherit; text-decoration:none; }
+
+    /* ═══ HEADER ═══ */
+    header { position:sticky; top:0; z-index:100; background:rgba(250,250,247,0.8); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid var(--border-light); }
+    .header-inner { max-width:1320px; margin:0 auto; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .logo { font-family:'Instrument Serif',serif; font-size:1.5rem; }
+    .header-right { display:flex; align-items:center; gap:12px; }
+    .company-count { font-size:0.78rem; color:var(--text-dim); background:var(--bg-elevated); padding:5px 14px; border-radius:100px; font-weight:500; }
+    .company-count strong { color:var(--accent); font-weight:700; }
+    .search-box { position:relative; }
+    .search-box input { padding:8px 14px 8px 36px; border:1.5px solid var(--border); border-radius:100px; font-family:inherit; font-size:0.85rem; background:var(--bg-card); color:var(--text); width:220px; transition:all var(--transition); outline:none; }
+    .search-box input:focus { border-color:var(--accent); width:280px; }
+    .search-box svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-dim); }
+
+    /* ═══ HERO ═══ */
+    .hero { max-width:1320px; margin:0 auto; padding:56px 32px 36px; }
+    .hero h1 { font-family:'Instrument Serif',serif; font-size:clamp(2.4rem,5vw,4.2rem); font-weight:400; line-height:1.08; letter-spacing:-0.03em; margin-bottom:16px; }
+    .hero h1 em { font-style:italic; background:linear-gradient(135deg,var(--accent),#E85D2C); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero p { font-size:1.05rem; color:var(--text-secondary); max-width:600px; line-height:1.7; font-weight:300; }
+
+    /* ═══ FILTERS ═══ */
+    .filters { max-width:1320px; margin:0 auto; padding:0 32px 32px; display:flex; gap:8px; flex-wrap:wrap; }
+    .filter-btn { padding:7px 16px; border-radius:100px; border:1.5px solid var(--border); background:var(--bg-card); color:var(--text-secondary); font-family:inherit; font-size:0.78rem; font-weight:500; cursor:pointer; transition:all var(--transition); display:flex; align-items:center; gap:5px; }
+    .filter-btn:hover { border-color:var(--text-dim); color:var(--text); }
+    .filter-btn.active { background:var(--text); color:var(--bg-card); border-color:var(--text); }
+    .filter-dot { width:7px; height:7px; border-radius:50%; }
+
+    /* ═══ GRID ═══ */
+    .grid { max-width:1320px; margin:0 auto; padding:0 32px 80px; display:grid; grid-template-columns:repeat(auto-fill,minmax(370px,1fr)); gap:20px; }
+
+    /* ═══ CARD ═══ */
+    .cc { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; transition:all 0.4s ease; cursor:pointer; position:relative; }
+    .cc:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+    .cc.expanded { grid-column:1/-1; cursor:default; }
+    .cc-head { padding:24px 24px 16px; display:flex; align-items:flex-start; gap:14px; }
+    .cc-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; border:1px solid var(--border-light); }
+    .cc-info { flex:1; }
+    .cc-info h3 { font-family:'Instrument Serif',serif; font-size:1.25rem; font-weight:400; line-height:1.2; margin-bottom:3px; }
+    .cc-sector { font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:2px 9px; border-radius:100px; display:inline-block; }
+    .cc-one { padding:0 24px; font-size:0.86rem; color:var(--text-secondary); font-weight:300; line-height:1.5; font-style:italic; margin-bottom:16px; }
+    .cc-flow { padding:0 24px 20px; }
+    .fl { font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+    .fs { display:flex; align-items:center; gap:0; flex-wrap:wrap; }
+    .fst { padding:6px 12px; border-radius:8px; background:var(--bg-elevated); font-size:0.76rem; font-weight:500; color:var(--text); white-space:nowrap; }
+    .fa { color:var(--text-dim); font-size:0.85rem; padding:0 4px; font-weight:300; }
+    .cc-hint { padding:14px 24px; border-top:1px solid var(--border-light); font-size:0.75rem; color:var(--text-dim); text-align:center; font-weight:500; letter-spacing:0.04em; transition:all var(--transition); }
+    .cc:hover .cc-hint { color:var(--accent); }
+
+    /* ═══ EXPANDED ═══ */
+    .cc-exp { display:none; padding:0 24px 28px; border-top:1px solid var(--border-light); }
+    .cc.expanded .cc-exp { display:block; }
+    .cc.expanded .cc-hint { display:none; }
+    .exp-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; padding-top:24px; }
+    .ds { margin-bottom:8px; }
+    .dst { font-size:0.7rem; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; color:var(--text-dim); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+    .dst::before { content:''; width:14px; height:2px; border-radius:1px; background:var(--accent); }
+    .fc { display:flex; flex-direction:column; gap:0; }
+    .fn { padding:12px 16px; border-radius:var(--radius-sm); font-size:0.84rem; font-weight:500; border:1px solid var(--border); background:var(--bg-card); }
+    .fn.hl { border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+    .fn small { display:block; font-size:0.74rem; color:var(--text-secondary); font-weight:300; margin-top:2px; }
+    .fcon { width:2px; height:16px; background:var(--border); margin-left:24px; }
+    .ml { display:flex; flex-direction:column; gap:8px; }
+    .mi { display:flex; align-items:flex-start; gap:10px; padding:10px 14px; border-radius:var(--radius-sm); background:var(--bg-elevated); border:1px solid var(--border-light); }
+    .mi-i { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+    .mi-t { font-size:0.82rem; color:var(--text); line-height:1.45; }
+    .mi-t strong { font-weight:600; }
+    .segs { display:flex; flex-wrap:wrap; gap:6px; }
+    .seg { padding:6px 14px; border-radius:100px; background:var(--bg-elevated); border:1px solid var(--border); font-size:0.78rem; font-weight:500; display:flex; align-items:center; gap:5px; }
+    .sl { display:flex; flex-direction:column; gap:8px; }
+    .si { padding:12px 14px; border-radius:var(--radius-sm); border-left:3px solid var(--accent); background:var(--bg-elevated); }
+    .si h5 { font-size:0.82rem; font-weight:600; margin-bottom:2px; }
+    .si p { font-size:0.78rem; color:var(--text-secondary); line-height:1.5; font-weight:300; }
+    .close-btn { position:absolute; top:16px; right:16px; width:32px; height:32px; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--border); display:none; align-items:center; justify-content:center; cursor:pointer; font-size:1rem; color:var(--text-secondary); transition:all var(--transition); }
+    .close-btn:hover { background:var(--text); color:var(--bg); }
+    .cc.expanded .close-btn { display:flex; }
+
+    /* ═══ FOOTER ═══ */
+    footer { max-width:1320px; margin:0 auto; padding:32px 32px 48px; border-top:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    footer p { font-size:0.8rem; color:var(--text-dim); }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media(max-width:860px) { .grid{grid-template-columns:1fr;} .exp-grid{grid-template-columns:1fr;} .hero{padding:40px 20px 28px;} .filters{padding:0 20px 24px;} .grid{padding:0 20px 48px;} .header-inner{padding:12px 16px;} .search-box input{width:160px;} .search-box input:focus{width:200px;} }
+    @media(max-width:480px) { .hero h1{font-size:2rem;} .grid{grid-template-columns:1fr;} }
+    .no-results { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-dim); font-size:1.1rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">Nifty 50 Decoded</a>
+    <div class="header-right">
+      <div class="search-box">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Search company..." />
+      </div>
+      <span class="company-count"><strong id="visibleCount">50</strong> / 50</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>How India's Biggest<br/>Companies <em>Make Money.</em></h1>
+  <p>Visual business model breakdowns of every Nifty 50 company — revenue flows, competitive moats, customer segments, and strategy shifts. Tap any card to explore.</p>
+</section>
+
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+
+<footer>
+  <p>Nifty 50 Decoded — A visual guide to India's top companies. Not financial advice.</p>
+  <p>Data as of March 2026 · Nifty 50 constituents per NSE</p>
+</footer>
+
+<script>
+const C = [
+  // ── BANKING & FINANCIAL SERVICES ──
+  {n:"HDFC Bank",t:"HDFCBANK",s:"Banking",sc:"var(--s-bank)",i:"🏦",
+   o:"India's largest private bank by assets — the gold standard in retail banking.",
+   fm:["Deposits","Lending (NIM)","Fees & Cards","₹ Revenue"],
+   fd:[{t:"Customer Deposits (CASA + FD)",u:"₹23L Cr+ deposits — CASA ratio ~38%",h:0},{t:"Lending at Higher Rates",u:"Home loans, personal, business, credit cards",h:1},{t:"Net Interest Income (NIM ~3.5-4%)",u:"Spread between deposit and lending rates",h:1},{t:"Fee Income",u:"Credit cards, forex, wealth management, distribution",h:0},{t:"Revenue: ₹3.1L Cr+ (FY24)",u:"NII ~75%, Fee ~20%, Other ~5%",h:0}],
+   m:[{i:"🏪",t:"Branch Network",x:"8,000+ branches — India's deepest private bank network"},{i:"💳",t:"Credit Cards",x:"Leading issuer with 20M+ cards — high-margin fee income"},{i:"📊",t:"Asset Quality",x:"Consistently low NPAs (~1.3%) through conservative underwriting"}],
+   c:[{i:"👤",l:"Retail"},{i:"🏢",l:"Corporate"},{i:"🏪",l:"SME/MSME"},{i:"🌾",l:"Agri"}],
+   st:[{t:"HDFC Ltd Merger",d:"Absorbing ₹6L Cr mortgage book — India's home loan leader."},{t:"Digital Push",d:"SmartBUY, PayZapp 2.0, API banking to fight fintechs."},{t:"Branch Expansion",d:"Adding 1,500+ branches post-merger for rural penetration."}]},
+
+  {n:"ICICI Bank",t:"ICICIBANK",s:"Banking",sc:"var(--s-bank)",i:"🏛️",
+   o:"India's second-largest private bank — transformed from corporate lender to retail powerhouse.",
+   fm:["Deposits","Retail + Corp Lending","Fees + Insurance","₹ Revenue"],
+   fd:[{t:"Diversified Deposit Base",u:"CASA ratio ~43% — strong low-cost funding",h:0},{t:"Retail Lending Engine",u:"Home loans, auto, personal, credit cards — 55%+ of book",h:1},{t:"Corporate & SME Banking",u:"Working capital, trade finance, treasury",h:0},{t:"Subsidiaries Income",u:"ICICI Prudential (Life/AMC), ICICI Lombard, ICICI Securities",h:1},{t:"Revenue: ₹2.3L Cr+ (FY24)",u:"NII ~72%, Fee ~22%, Other ~6%",h:0}],
+   m:[{i:"🏗️",t:"Subsidiary Ecosystem",x:"Life insurance, AMC, general insurance, securities — complete financial conglomerate"},{i:"📱",t:"Digital Leadership",x:"iMobile Pay — one of India's top digital banking platforms"},{i:"💪",t:"Turnaround Story",x:"From NPA crisis to best-in-class asset quality under current management"}],
+   c:[{i:"👤",l:"Retail"},{i:"🏢",l:"Corporates"},{i:"🏪",l:"MSMEs"},{i:"🏘️",l:"Rural"}],
+   st:[{t:"Retail Dominance",d:"Retail book now 55%+ of advances — deliberate pivot from corporate heavy."},{t:"Technology Stack",d:"iMobile Pay, ICICI Stack — digital-first customer acquisition."},{t:"Credit Card Growth",d:"Aggressive card issuance — 20M+ cards, competing with HDFC."}]},
+
+  {n:"State Bank of India",t:"SBIN",s:"Banking",sc:"var(--s-bank)",i:"🇮🇳",
+   o:"India's largest bank — government-owned giant with unmatched reach.",
+   fm:["Govt + Retail Deposits","Lending","Treasury + Fees","₹ Revenue"],
+   fd:[{t:"Massive Deposit Base",u:"₹49L Cr+ deposits — largest in India",h:1},{t:"Lending (Retail + Corp + Agri)",u:"Home loans, corporate credit, PSL, infrastructure",h:1},{t:"Treasury Operations",u:"Govt securities, forex — large balance sheet advantage",h:0},{t:"Subsidiary Income",u:"SBI Life, SBI Cards, SBI MF — listed subsidiaries",h:0},{t:"Revenue: ₹4.5L Cr+ (FY24)",u:"NII ~68%, Non-interest ~32%",h:0}],
+   m:[{i:"🏪",t:"22,000+ Branches",x:"Unmatched physical reach across India — deepest rural network"},{i:"🏛️",t:"Government Backing",x:"Sovereign guarantee = lowest cost of funds among all banks"},{i:"📊",t:"Scale",x:"Largest balance sheet — essential to India's financial infrastructure"}],
+   c:[{i:"👤",l:"Mass Retail"},{i:"🏛️",l:"Government"},{i:"🏢",l:"Corporates"},{i:"🌾",l:"Rural/Agri"}],
+   st:[{t:"Digital Transformation",d:"YONO app — 70M+ users, India's most-used banking app."},{t:"Asset Quality Clean-up",d:"NPAs at multi-year lows after years of provisioning cycle."},{t:"Subsidiary Value",d:"SBI Life, SBI Cards, SBI MF collectively worth ₹3L+ Cr."}]},
+
+  {n:"Kotak Mahindra Bank",t:"KOTAKBANK",s:"Banking",sc:"var(--s-bank)",i:"🔴",
+   o:"Premium private bank — conservative, profitable, promoter-led.",
+   fm:["Deposits","Lending","Wealth Mgmt + Fees","₹ Revenue"],
+   fd:[{t:"High-quality Deposit Franchise",u:"CASA ratio ~50%+ — among best in industry",h:1},{t:"Prudent Lending",u:"Home loans, LAP, SME, corporate — conservative underwriting",h:0},{t:"Wealth & Investment Banking",u:"Kotak Securities, AMC, Private Banking",h:1},{t:"Revenue: ₹80,000 Cr+ (FY24)",u:"NII ~65%, Fee & other ~35%",h:0}],
+   m:[{i:"💎",t:"Premium Brand",x:"Affluent customer base with higher wallet share per customer"},{i:"🛡️",t:"Conservative Risk",x:"Best-in-class asset quality — NPAs consistently lowest"},{i:"📈",t:"Wealth Management",x:"Strong Kotak Mahindra AMC + Private Banking franchise"}],
+   c:[{i:"💎",l:"Affluent HNIs"},{i:"🏢",l:"Corporates"},{i:"🏪",l:"SMEs"},{i:"👤",l:"Mass Affluent"}],
+   st:[{t:"Digital Banking",d:"811 digital account — competing for mass market digitally."},{t:"Wealth Consolidation",d:"Acquired Sonata Finance — expanding microfinance reach."},{t:"RBI Compliance",d:"New CEO post RBI directive — technology and governance revamp."}]},
+
+  {n:"Axis Bank",t:"AXISBANK",s:"Banking",sc:"var(--s-bank)",i:"🟣",
+   o:"India's third-largest private bank — reinventing itself under new leadership.",
+   fm:["Deposits","Retail + Corp Lending","Fee + Cards","₹ Revenue"],
+   fd:[{t:"Growing Deposit Base",u:"CASA ratio ~42% — improving funding mix",h:0},{t:"Diversified Lending",u:"Retail 58%+, corporate, SME",h:1},{t:"Fee-based Income",u:"Credit cards (Flipkart), digital payments, treasury",h:1},{t:"Revenue: ₹1.1L Cr+ (FY24)",u:"NII ~70%, Non-interest ~30%",h:0}],
+   m:[{i:"💳",t:"Card Partnerships",x:"Flipkart Axis Bank card — among fastest-growing co-brand cards in India"},{i:"🔄",t:"Transformation",x:"Complete management overhaul — new risk framework and growth strategy"},{i:"🏪",t:"Branch Scale",x:"5,000+ branches with growing rural and semi-urban presence"}],
+   c:[{i:"👤",l:"Retail"},{i:"🏢",l:"Corporates"},{i:"🏪",l:"SMEs"},{i:"🛒",l:"E-comm Partners"}],
+   st:[{t:"Citibank India Acquisition",d:"Integrated Citi's consumer business — premium card and wealth portfolio."},{t:"GPS Strategy",d:"Growth, Profitability, Sustainability — new strategic framework."},{t:"Digital Payments",d:"Axis Pay, Freecharge — building digital payment ecosystem."}]},
+
+  {n:"Bajaj Finance",t:"BAJFINANCE",s:"NBFC",sc:"var(--s-finance)",i:"💰",
+   o:"India's largest NBFC — the gold standard in consumer and SME lending.",
+   fm:["Borrowings","Consumer + SME Loans","EMI Cards + Cross-sell","₹ Revenue"],
+   fd:[{t:"Diversified Borrowing",u:"NCDs, bank lines, CPs — strong ALM management",h:0},{t:"Consumer Lending",u:"Personal loans, consumer durable, 2W, home loans",h:1},{t:"SME & Commercial Lending",u:"Business loans, LAP, commercial lending",h:0},{t:"Cross-sell via EMI Cards",u:"38M+ EMI cards — repeat purchase flywheel",h:1},{t:"Revenue: ₹53,000 Cr+ AUM ₹3.3L Cr (FY24)",u:"Consumer ~35%, Mortgages ~28%, SME ~20%",h:0}],
+   m:[{i:"💳",t:"EMI Card Flywheel",x:"38M+ EMI cards — convert one-time borrowers into repeat customers across categories"},{i:"📊",t:"Data & Risk",x:"Proprietary scoring models on 70M+ customers — industry-best credit costs"},{i:"🏪",t:"Distribution",x:"180,000+ distribution points — omnichannel (stores + app + partners)"}],
+   c:[{i:"👤",l:"Consumers"},{i:"🏪",l:"SMEs"},{i:"🏘️",l:"Home Buyers"},{i:"🏍️",l:"2W Buyers"}],
+   st:[{t:"App-first Strategy",d:"Bajaj Finserv App — one-stop for loans, investments, insurance."},{t:"Gold Loan Push",d:"Rapidly growing gold loan book to diversify secured lending."},{t:"Geographic Expansion",d:"Expanding to Tier 3/4 towns — new customer acquisition frontier."}]},
+
+  {n:"Bajaj Finserv",t:"BAJAJFINSV",s:"Financial Services",sc:"var(--s-finance)",i:"🏢",
+   o:"Holding company for Bajaj Finance, Bajaj Allianz Life & General Insurance.",
+   fm:["Insurance Premiums","Lending (via Bajaj Finance)","Investment Income","₹ Revenue"],
+   fd:[{t:"Bajaj Finance (Lending)",u:"Largest subsidiary — consumer, SME, mortgage lending",h:1},{t:"Bajaj Allianz Life Insurance",u:"Private life insurance — ULIP + traditional plans",h:0},{t:"Bajaj Allianz General Insurance",u:"Motor, health, crop, commercial insurance",h:1},{t:"Revenue: consolidated via subsidiaries",u:"Lending ~60%, Insurance ~35%, Others ~5%",h:0}],
+   m:[{i:"🏗️",t:"Conglomerate Structure",x:"Diversified financial services — lending, life, general insurance under one umbrella"},{i:"📊",t:"Bajaj Finance DNA",x:"Inherits best-in-class lending franchise as parent"},{i:"🛡️",t:"Insurance Scale",x:"Among top 5 private players in both life and general insurance"}],
+   c:[{i:"👤",l:"Retail"},{i:"🏢",l:"Corporates"},{i:"🏘️",l:"Families"},{i:"🚗",l:"Vehicle Owners"}],
+   st:[{t:"Insurance Growth",d:"Pushing health insurance aggressively post-COVID awareness surge."},{t:"Digital Unification",d:"Single Bajaj Finserv app for lending + insurance + investments."},{t:"Asset Management",d:"Bajaj Finserv AMC — entering mutual fund business for AUM growth."}]},
+
+  {n:"HDFC Life",t:"HDFCLIFE",s:"Insurance",sc:"var(--s-insurance)",i:"🛡️",
+   o:"India's leading private life insurer — bancassurance-powered distribution.",
+   fm:["Premiums","Investment Income","Mortality/Expense Margins","₹ Revenue"],
+   fd:[{t:"Premium Collection",u:"New business + renewal premiums across ULIP, term, savings",h:1},{t:"Investment Income",u:"Managing ₹2.7L Cr+ AUM — equity and debt",h:0},{t:"Bancassurance via HDFC Bank",u:"8,000+ bank branches as distribution channel",h:1},{t:"Revenue: ₹60,000 Cr+ (FY24)",u:"Individual ~80%, Group ~20%",h:0}],
+   m:[{i:"🏦",t:"Bancassurance Moat",x:"HDFC Bank's 8,000+ branches = unmatched distribution for life insurance"},{i:"📊",t:"Persistency Ratios",x:"Industry-leading 13th/61st month persistency — quality book"},{i:"💎",t:"Product Mix",x:"Balanced mix of protection, savings, ULIPs — diversified margin profile"}],
+   c:[{i:"👤",l:"Retail"},{i:"👨‍👩‍👧",l:"Families"},{i:"🏢",l:"Group Corp"},{i:"🏘️",l:"Rural"}],
+   st:[{t:"Protection Push",d:"Growing pure-term and health rider business for margin expansion."},{t:"Digital Sales",d:"Online term plans — reducing acquisition costs via direct channel."},{t:"HDFC Bank Synergy",d:"Deepening cross-sell post HDFC Ltd merger into bank."}]},
+
+  {n:"SBI Life Insurance",t:"SBILIFE",s:"Insurance",sc:"var(--s-insurance)",i:"🔵",
+   o:"Largest private life insurer by new business premium — powered by SBI's network.",
+   fm:["Premiums (via SBI branches)","Investment Returns","Margin on Products","₹ Revenue"],
+   fd:[{t:"New Business Premiums",u:"Individual + group policies — ULIPs, savings, term",h:1},{t:"SBI Branch Distribution",u:"22,000+ SBI branches as bancassurance channel",h:1},{t:"Investment Portfolio",u:"AUM ₹3.7L Cr+ — managing policyholder funds",h:0},{t:"Revenue: ₹80,000 Cr+ GWP (FY24)",u:"Individual ~70%, Group ~30%",h:0}],
+   m:[{i:"🏪",t:"SBI Distribution",x:"22,000+ SBI branches — the widest bank-led insurance distribution in India"},{i:"📈",t:"Market Leadership",x:"#1 private life insurer by new business premium"},{i:"🌾",t:"Rural Reach",x:"Deep rural penetration via SBI's unmatched branch network"}],
+   c:[{i:"👤",l:"Mass Retail"},{i:"🌾",l:"Rural India"},{i:"🏢",l:"Group Corporate"},{i:"👨‍👩‍👧",l:"Families"}],
+   st:[{t:"Protection Growth",d:"Pushing pure-term insurance for margin improvement."},{t:"Agency Channel",d:"Building non-bancassurance channels to reduce SBI dependence."},{t:"Annuity Products",d:"Retirement and annuity plans for India's aging demographic."}]},
+
+  {n:"Shriram Finance",t:"SHRIRAMFIN",s:"NBFC",sc:"var(--s-finance)",i:"🚛",
+   o:"India's largest vehicle financier — deep reach in pre-owned commercial vehicles.",
+   fm:["Deposits + Borrowings","CV & Vehicle Loans","Interest Spread","₹ Revenue"],
+   fd:[{t:"Retail Deposits + Borrowings",u:"Strong retail deposit franchise — rare for NBFCs",h:1},{t:"Commercial Vehicle Lending",u:"Pre-owned trucks, buses, LCVs — largest player",h:1},{t:"Two-wheeler & MSME Loans",u:"Expanding beyond CVs into 2W, gold, MSME",h:0},{t:"Revenue: AUM ₹2.3L Cr+ (FY24)",u:"CV lending ~55%, 2W/MSME ~25%, Housing ~10%",h:0}],
+   m:[{i:"🚛",t:"CV Niche Dominance",x:"Largest pre-owned CV financier — deep expertise in asset valuation and recovery"},{i:"🏪",t:"Branch Network",x:"3,000+ branches with deep Tier 3/4 penetration"},{i:"💰",t:"Retail Deposits",x:"Public deposits — rare low-cost funding advantage among NBFCs"}],
+   c:[{i:"🚛",l:"Truck Operators"},{i:"🏪",l:"Small Businesses"},{i:"🏍️",l:"2W Buyers"},{i:"🌾",l:"Rural India"}],
+   st:[{t:"Three-way Merger",d:"Merged Shriram Transport + Shriram City Union — unified lending platform."},{t:"Product Diversification",d:"Gold loans, MSME, housing finance — reducing CV concentration."},{t:"Digital Collection",d:"Digital payment channels improving collection efficiency in rural areas."}]},
+
+  {n:"Jio Financial Services",t:"JIOFIN",s:"Financial Services",sc:"var(--s-finance)",i:"📱",
+   o:"Reliance's fintech arm — building India's digital-first financial services platform.",
+   fm:["Jio Ecosystem","Lending + Insurance + Payments","Digital Distribution","₹ Revenue"],
+   fd:[{t:"Jio Ecosystem (450M+ users)",u:"Captive customer base from Jio Telecom",h:1},{t:"Lending (via JFS + BlackRock JV)",u:"Consumer loans, merchant lending — early stage",h:0},{t:"Insurance (Jio Insurance Broking)",u:"Digital-first insurance distribution",h:0},{t:"Asset Management (Jio BlackRock)",u:"JV with BlackRock for AMC business",h:1},{t:"Revenue: Early stage — ₹1,800 Cr+ (FY24)",u:"Investment income + nascent lending",h:0}],
+   m:[{i:"📱",t:"Jio Ecosystem",x:"450M+ telecom users = massive captive distribution for financial products"},{i:"🤝",t:"BlackRock JV",x:"Global AMC partnership for asset management — tech + brand + distribution"},{i:"🏗️",t:"Greenfield Advantage",x:"Zero legacy — building a digital-native financial platform from scratch"}],
+   c:[{i:"📱",l:"Jio Users"},{i:"🏪",l:"Merchants"},{i:"👤",l:"Digital Natives"},{i:"🏘️",l:"Mass Market"}],
+   st:[{t:"Jio BlackRock AMC",d:"JV launched — digital-first mutual fund targeting Jio's 450M user base."},{t:"Digital Lending",d:"Consumer and merchant loans via Jio app — competing with fintech lenders."},{t:"Insurance Broking",d:"Becoming an insurance marketplace across life, health, motor."}]},
+
+  // ── IT SERVICES ──
+  {n:"TCS",t:"TCS",s:"IT Services",sc:"var(--s-it)",i:"💻",
+   o:"India's largest IT services company — backbone of global digital transformation.",
+   fm:["Client Problems","Consulting + Tech","Long-term Contracts","₹ Revenue"],
+   fd:[{t:"Global Enterprise Clients",u:"BFSI, Retail, Telecom, Manufacturing — 600K+ employees",h:0},{t:"Consulting & Digital Transformation",u:"Cloud, AI/ML, cybersecurity, ERP",h:1},{t:"Long-term Managed Services",u:"Multi-year contracts — high switching costs",h:1},{t:"Revenue: ₹2.4L Cr+ (FY24)",u:"BFSI ~32%, Retail ~15%, Tech ~9%",h:0}],
+   m:[{i:"🔒",t:"Switching Costs",x:"Multi-year enterprise contracts with deep integration — clients can't easily leave"},{i:"👥",t:"Talent Scale",x:"600,000+ employees — largest IT workforce globally"},{i:"🏆",t:"Tata Brand",x:"55+ year track record = preferred vendor for Fortune 500"}],
+   c:[{i:"🏦",l:"Banks"},{i:"🛍️",l:"Retailers"},{i:"📡",l:"Telecom"},{i:"🏥",l:"Healthcare"}],
+   st:[{t:"AI & GenAI",d:"Dedicated AI practices and co-innovation labs for enterprise GenAI."},{t:"Cloud-first",d:"Deep AWS, Azure, GCP partnerships — cloud-native delivery."},{t:"Margin Defense",d:"Automation and pyramid optimization to protect 25%+ margins."}]},
+
+  {n:"Infosys",t:"INFY",s:"IT Services",sc:"var(--s-it)",i:"🖥️",
+   o:"India's second-largest IT firm — pioneer of the global delivery model.",
+   fm:["Digital Deals","Offshore Delivery","Managed Services","₹ Revenue"],
+   fd:[{t:"Global Enterprise Clients",u:"BFSI, Manufacturing, Retail, Hi-Tech",h:0},{t:"Digital & Cloud (Cobalt)",u:"Cloud migration, AI, data analytics, cybersecurity",h:1},{t:"Offshore-centric Delivery",u:"80%+ offshore — India cost advantage",h:1},{t:"Revenue: ₹1.53L Cr (FY24)",u:"Digital ~63% of total revenue",h:0}],
+   m:[{i:"☁️",t:"Infosys Cobalt",x:"35,000+ cloud assets for enterprise migrations"},{i:"📚",t:"Training Engine",x:"Mysuru campus trains 50,000+ recruits/year"},{i:"🌐",t:"Global Presence",x:"250+ offices in 50+ countries"}],
+   c:[{i:"🏦",l:"Financial Svcs"},{i:"🏭",l:"Manufacturing"},{i:"🛍️",l:"Retail"},{i:"⚡",l:"Energy"}],
+   st:[{t:"Topaz AI",d:"Enterprise GenAI platform across all service lines."},{t:"Large Deals",d:"Consistently winning $1B+ mega consolidation deals."},{t:"Project Maximus",d:"Automation and utilization for margin expansion."}]},
+
+  {n:"HCL Technologies",t:"HCLTECH",s:"IT Services",sc:"var(--s-it)",i:"⚙️",
+   o:"India's third-largest IT firm — differentiated by products & platforms business.",
+   fm:["IT Services","Products & Platforms","Engineering R&D","₹ Revenue"],
+   fd:[{t:"IT & Business Services",u:"App development, infra management, BPO",h:0},{t:"Engineering & R&D Services",u:"Product engineering, embedded systems — differentiator",h:1},{t:"HCLSoftware (Products)",u:"Acquired IBM products — Domino, Unica, Commerce, etc.",h:1},{t:"Revenue: ₹1.1L Cr+ (FY24)",u:"Services ~72%, ER&D ~17%, Products ~11%",h:0}],
+   m:[{i:"🛠️",t:"ER&D Strength",x:"Engineering R&D services — differentiated from peer IT firms"},{i:"📦",t:"Products Business",x:"HCLSoftware (ex-IBM products) — recurring license revenue"},{i:"🤝",t:"Partnership Model",x:"Deep vendor partnerships (Microsoft, Google, SAP) for co-selling"}],
+   c:[{i:"🏭",l:"Manufacturing"},{i:"📡",l:"Telecom"},{i:"🏦",l:"BFSI"},{i:"🏥",l:"Healthcare"}],
+   st:[{t:"AI Force",d:"GenAI-powered engineering solutions — differentiated from services peers."},{t:"Software Scaling",d:"HCLSoftware growing 20%+ — high-margin recurring revenue."},{t:"Supercharger Program",d:"Employee upskilling initiative for next-gen tech capabilities."}]},
+
+  {n:"Wipro",t:"WIPRO",s:"IT Services",sc:"var(--s-it)",i:"🌻",
+   o:"India's fourth-largest IT firm — undergoing transformation to regain growth.",
+   fm:["Consulting","IT Services","Cloud & Digital","₹ Revenue"],
+   fd:[{t:"Enterprise IT Services",u:"App development, cloud, cybersecurity, infra",h:0},{t:"Consulting (Capco, Designit)",u:"Management & digital consulting — acquired capabilities",h:1},{t:"Industry Solutions",u:"BFSI, Healthcare, Consumer, Energy verticals",h:0},{t:"Revenue: ₹90,000 Cr+ (FY24)",u:"Americas ~60%, Europe ~28%, APMEA ~12%",h:0}],
+   m:[{i:"🏢",t:"Consulting Add-on",x:"Capco acquisition — strategic consulting for BFSI clients"},{i:"🌍",t:"Global Delivery",x:"65+ delivery centers in 25+ countries"},{i:"🔧",t:"Engineering DNA",x:"Started as a hardware company — deep engineering culture"}],
+   c:[{i:"🏦",l:"BFSI"},{i:"🏥",l:"Healthcare"},{i:"⚡",l:"Energy"},{i:"🛍️",l:"Consumer"}],
+   st:[{t:"Turnaround Strategy",d:"New CEO focus — simplification, fewer large deals, margin recovery."},{t:"AI Integration",x:"Wipro ai360 — $1B investment in AI across all business lines."},{t:"Mega Deal Wins",d:"Focusing on large transformational deals vs small ones."}]},
+
+  // ── CONGLOMERATES ──
+  {n:"Reliance Industries",t:"RELIANCE",s:"Conglomerate",sc:"var(--s-conglom)",i:"🛢️",
+   o:"From oil refining to digital disruption — India's largest company by market cap.",
+   fm:["Crude Oil","Refining","Petrochem + Retail + Jio","₹ Revenue"],
+   fd:[{t:"Crude Oil & Gas Sourcing",u:"Domestic (KG-D6) + imported crude",h:0},{t:"Jamnagar Mega Refinery",u:"World's largest — 1.4M bpd capacity",h:1},{t:"Jio Platforms (Digital)",u:"450M+ subscribers, JioMart, JioTV, JioCloud",h:1},{t:"Reliance Retail",u:"18,000+ stores — grocery, fashion, electronics",h:1},{t:"Revenue: ₹9.7L Cr+ (FY24)",u:"O2C ~55%, Digital ~12%, Retail ~30%",h:0}],
+   m:[{i:"🏭",t:"Scale",x:"World's largest single-site refinery gives unmatched cost advantages"},{i:"📱",t:"Ecosystem Lock-in",x:"Jio's 450M+ users — telecom to e-commerce to fintech"},{i:"🛒",t:"Retail Network",x:"18,000+ stores — deeper reach than any competitor"}],
+   c:[{i:"👨‍👩‍👧‍👦",l:"Consumers"},{i:"🏭",l:"Industrial"},{i:"🌍",l:"Global Fuel"},{i:"📱",l:"Digital Users"}],
+   st:[{t:"New Energy",d:"₹75,000 Cr in solar, green hydrogen, batteries."},{t:"Jio Financial",d:"Demerged fintech arm — lending, insurance, payments."},{t:"Retail Consolidation",d:"Acquired Future Group, Metro — building India's Walmart."}]},
+
+  {n:"ITC Limited",t:"ITC",s:"FMCG",sc:"var(--s-fmcg)",i:"🚬",
+   o:"Cigarettes fund the dream — ITC uses tobacco profits to build FMCG, hotels, and agri.",
+   fm:["Tobacco Leaf","Cigarettes (Cash Cow)","Reinvest → FMCG/Hotels","₹ Revenue"],
+   fd:[{t:"Cigarette Manufacturing",u:"Gold Flake, Classic, Navy Cut — 77% market share",h:1},{t:"FMCG (Non-Cigarette)",u:"Aashirvaad, Bingo, Sunfeast, Yippee, Savlon",h:1},{t:"Hotels Division",u:"120+ ITC Hotels — luxury segment",h:0},{t:"Agri & Paperboards",u:"e-Choupal, pulp & paper, packaging",h:0},{t:"Revenue: ₹70,000 Cr+ (FY24)",u:"Cigarettes ~38% rev but ~75% EBIT",h:0}],
+   m:[{i:"🚬",t:"Cigarette Monopoly",x:"77% market share + 65% EBIT margins — unmatched pricing power"},{i:"🌾",t:"e-Choupal",x:"35,000+ village network — raw material moat for FMCG"},{i:"🏨",t:"Hotel Portfolio",x:"120+ luxury hotels — irreplaceable locations"}],
+   c:[{i:"🚬",l:"Smokers"},{i:"👨‍👩‍👧‍👦",l:"Households"},{i:"🏨",l:"Travellers"},{i:"🌾",l:"Farmers"}],
+   st:[{t:"Hotels Demerger",d:"Separating hotels as independent listed entity."},{t:"FMCG Profitability",d:"Non-cigarette FMCG turning profitable — double-digit EBIT target."},{t:"ESG Leader",d:"Carbon positive, water positive — sustainability moat."}]},
+
+  // ── FMCG ──
+  {n:"Hindustan Unilever",t:"HINDUNILVR",s:"FMCG",sc:"var(--s-fmcg)",i:"🧴",
+   o:"India's FMCG king — from Surf Excel to Dove, present in 9 of 10 Indian homes.",
+   fm:["Raw Materials","Manufacturing","9M+ Retail Outlets","₹ Revenue"],
+   fd:[{t:"Raw Material Sourcing",u:"Palm oil, chemicals — global + local",h:0},{t:"50+ Power Brands",u:"Surf, Lux, Dove, Knorr, Bru, Vim, Rin",h:1},{t:"Distribution to 9M+ Outlets",u:"India's widest FMCG reach — rural + urban + modern trade",h:1},{t:"Revenue: ₹60,000 Cr+ (FY24)",u:"Home Care ~33%, Beauty ~22%, Foods ~22%",h:0}],
+   m:[{i:"🏪",t:"Distribution",x:"9M+ retail outlets — no competitor matches this last-mile network"},{i:"💎",t:"Brand Portfolio",x:"50+ brands across all price points"},{i:"📢",t:"Ad Spend",x:"₹5,000 Cr+ annual — dominates consumer mindshare"}],
+   c:[{i:"👨‍👩‍👧‍👦",l:"Households"},{i:"🏪",l:"Kirana Stores"},{i:"🛒",l:"Modern Trade"},{i:"📱",l:"E-commerce"}],
+   st:[{t:"Premiumisation",d:"Shifting to premium beauty, health foods, D2C brands."},{t:"Digital Commerce",d:"30%+ e-commerce growth — direct-to-consumer websites."},{t:"Ice Cream Demerger",d:"Separating Kwality Walls as standalone entity."}]},
+
+  {n:"Nestlé India",t:"NESTLEIND",s:"FMCG",sc:"var(--s-fmcg)",i:"🍫",
+   o:"India's premium packaged food company — Maggi, KitKat, Nescafé in every household.",
+   fm:["Global R&D","Local Manufacturing","Modern + Kirana Trade","₹ Revenue"],
+   fd:[{t:"Global R&D + Local Adaptation",u:"Nestlé Switzerland recipes adapted for India",h:0},{t:"Iconic Brands",u:"Maggi, Nescafé, KitKat, Milkmaid, Cerelac",h:1},{t:"Multi-channel Distribution",u:"Kirana, modern trade, e-commerce, out-of-home",h:1},{t:"Revenue: ₹19,000 Cr+ (FY24)",u:"Prepared dishes ~30%, Milk products ~28%, Beverages ~16%",h:0}],
+   m:[{i:"🍜",t:"Maggi Moat",x:"Maggi = instant noodles in India — category-defining brand with 60%+ share"},{i:"🔬",t:"Global R&D",x:"Swiss R&D muscle + local adaptation = innovation pipeline"},{i:"💰",t:"Pricing Power",x:"Premium positioning with loyal consumer base — consistent margin expansion"}],
+   c:[{i:"👨‍👩‍👧‍👦",l:"Families"},{i:"👶",l:"Infants (Cerelac)"},{i:"☕",l:"Coffee Drinkers"},{i:"🧒",l:"Children"}],
+   st:[{t:"Health & Nutrition",d:"Fortification, protein products, and health-focused portfolio."},{t:"Out-of-Home",d:"Nescafé vending, Maggi in restaurants — B2B channel."},{t:"Rural Penetration",d:"Smaller packs, affordable SKUs for mass distribution."}]},
+
+  {n:"Tata Consumer Products",t:"TATACONSUM",s:"FMCG",sc:"var(--s-fmcg)",i:"☕",
+   o:"Tata's FMCG play — tea, coffee, water, salt, and now a full staples portfolio.",
+   fm:["Tea/Coffee Sourcing","Branded Products","Retail Distribution","₹ Revenue"],
+   fd:[{t:"Branded Beverages",u:"Tata Tea, Tetley, Eight O'Clock Coffee, Tata Coffee",h:1},{t:"Branded Foods",u:"Tata Salt, Tata Sampann, Soulfull, NourishCo",h:1},{t:"Starbucks JV (Tata Starbucks)",u:"Operating 400+ Starbucks stores in India",h:0},{t:"Revenue: ₹15,000 Cr+ (FY24)",u:"India Beverages ~40%, India Foods ~30%, International ~25%",h:0}],
+   m:[{i:"☕",t:"Tea Leadership",x:"India's #1 branded tea (Tata Tea) + global #2 (Tetley)"},{i:"🏷️",t:"Tata Brand Trust",x:"Tata name = instant consumer trust across categories"},{i:"☕",t:"Starbucks India",x:"50:50 JV — operating India's premium coffee chain"}],
+   c:[{i:"👨‍👩‍👧‍👦",l:"Households"},{i:"☕",l:"Coffee Lovers"},{i:"🏪",l:"Kirana Trade"},{i:"🛒",l:"Modern Trade"}],
+   st:[{t:"Staples Expansion",d:"Tata Sampann pulses, spices, ready-to-eat — building a full foods portfolio."},{t:"D2C Push",d:"Online-first brands and direct consumer channels."},{t:"Starbucks Growth",d:"Targeting 1,000+ Starbucks stores — Tier 2/3 expansion."}]},
+
+  // ── AUTO ──
+  {n:"Maruti Suzuki",t:"MARUTI",s:"Auto",sc:"var(--s-auto)",i:"🚗",
+   o:"India's car — Maruti owns 40%+ of the passenger vehicle market.",
+   fm:["Components","Assembly","Dealer Network","₹ Revenue"],
+   fd:[{t:"Component Sourcing & Assembly",u:"Gurugram + Manesar + Gujarat — 2M+ capacity",h:0},{t:"Model Portfolio",u:"Alto, Swift, Baleno, Brezza, Fronx, Grand Vitara",h:1},{t:"4,000+ Dealer Outlets (ARENA + NEXA)",u:"India's widest auto sales network",h:1},{t:"Revenue: ₹1.4L Cr+ (FY24)",u:"Vehicle sales ~88%, Services ~12%",h:0}],
+   m:[{i:"💰",t:"Cost Leadership",x:"Lowest total cost of ownership — purchase to service to resale"},{i:"🏪",t:"Dealer Network",x:"4,000+ touchpoints + True Value used cars"},{i:"🔧",t:"Service Ecosystem",x:"Cheapest spare parts + widest service network"}],
+   c:[{i:"👨‍👩‍👧‍👦",l:"First-time Buyers"},{i:"🏙️",l:"Urban"},{i:"🚕",l:"Fleet"},{i:"🌾",l:"Rural"}],
+   st:[{t:"SUV Pivot",d:"Fronx, Brezza, Grand Vitara — SUVs now 30%+ of sales."},{t:"EV Entry",d:"First EV (eVX) planned — Toyota hybrid partnership."},{t:"Exports",d:"India as Suzuki's global export hub."}]},
+
+  {n:"Mahindra & Mahindra",t:"M&M",s:"Auto",sc:"var(--s-auto)",i:"🚙",
+   o:"India's SUV specialist — from farm tractors to electric SUVs.",
+   fm:["Tractors","SUVs & Vehicles","Farm Equipment","₹ Revenue"],
+   fd:[{t:"Auto Segment (SUVs)",u:"Thar, Scorpio, XUV700, XUV400 — SUV market leader",h:1},{t:"Farm Equipment (Tractors)",u:"India's #1 tractor brand — 40%+ domestic market share",h:1},{t:"Financial Services",u:"Mahindra Finance — rural lending, vehicle finance",h:0},{t:"Revenue: ₹1.5L Cr+ (FY24)",u:"Auto ~60%, Farm ~30%, Others ~10%",h:0}],
+   m:[{i:"🚜",t:"Tractor Dominance",x:"India's #1 tractor brand — 40%+ market share with deep rural distribution"},{i:"🚙",t:"SUV Identity",x:"Thar, Scorpio, XUV700 — owns the rugged SUV space in India"},{i:"🌾",t:"Rural Network",x:"Tractor dealer network doubles as rural distribution for all M&M products"}],
+   c:[{i:"🌾",l:"Farmers"},{i:"🚙",l:"SUV Buyers"},{i:"🏘️",l:"Rural India"},{i:"🏢",l:"Fleet Operators"}],
+   st:[{t:"EV Push (XUV400, BE range)",d:"Born Electric platform — 5 EV SUVs by 2027."},{t:"SUV Market Leadership",d:"XUV700 and Thar success — regaining SUV crown from Hyundai/Tata."},{t:"Value Unlocking",d:"Tech Mahindra, Mahindra Finance, Mahindra Holidays — subsidiary value."}]},
+
+  {n:"Tata Motors",t:"TATAMOTORS",s:"Auto",sc:"var(--s-auto)",i:"🚘",
+   o:"India's largest auto company by revenue — Jaguar Land Rover + domestic PV + CVs.",
+   fm:["JLR (Luxury UK)","Domestic PV","Commercial Vehicles","₹ Revenue"],
+   fd:[{t:"Jaguar Land Rover (UK)",u:"Range Rover, Defender, Discovery — luxury segment",h:1},{t:"Domestic Passenger Vehicles",u:"Nexon, Punch, Harrier, Safari, Curvv — EV leader",h:1},{t:"Commercial Vehicles",u:"Trucks, buses — India's largest CV player",h:0},{t:"Revenue: ₹4.4L Cr+ (FY24)",u:"JLR ~60%, CV ~25%, PV ~15%",h:0}],
+   m:[{i:"🏎️",t:"JLR Luxury",x:"Range Rover, Defender — iconic luxury brands with global pricing power"},{i:"⚡",t:"India EV Leader",x:"Nexon EV — 60%+ of India's electric PV market"},{i:"🚛",t:"CV Leadership",x:"India's #1 CV maker — trucks, buses, pickups"}],
+   c:[{i:"💎",l:"Luxury Global"},{i:"👤",l:"Indian PV"},{i:"🚛",l:"Fleet/Logistics"},{i:"⚡",l:"EV Buyers"}],
+   st:[{t:"JLR Reimagine",d:"JLR turning all-electric Jaguar, all-luxury strategy — margin focus."},{t:"India EV Dominance",d:"Curvv EV, Nexon EV — doubling down on affordable EV segment."},{t:"CV Demerger (planned)",d:"Separating CVs from PVs for focused value creation."}]},
+
+  {n:"Bajaj Auto",t:"BAJAJ-AUTO",s:"Auto",sc:"var(--s-auto)",i:"🏍️",
+   o:"India's most profitable 2-wheeler maker — Pulsar, Chetak, and Africa exports.",
+   fm:["Component Manufacturing","2W + 3W Assembly","Dealer + Export","₹ Revenue"],
+   fd:[{t:"Two-Wheeler Portfolio",u:"Pulsar, Dominar, Platina, CT — motorcycles",h:1},{t:"Three-Wheeler Business",u:"Auto-rickshaws — India + exports market leader",h:0},{t:"Chetak EV",u:"Electric scooter — growing urban EV play",h:1},{t:"Exports (40%+ of revenue)",u:"Africa, ASEAN, LatAm — India's largest 2W exporter",h:1},{t:"Revenue: ₹43,000 Cr+ (FY24)",u:"2W ~70%, 3W ~20%, Chetak ~5%",h:0}],
+   m:[{i:"🌍",t:"Export Moat",x:"40%+ revenue from exports — India's largest 2W exporter, Africa market leader"},{i:"💰",t:"Margins",x:"Industry-best EBITDA margins ~20% — premium positioning + scale"},{i:"🏍️",t:"Pulsar Brand",x:"Pulsar = sporty motorcycles in India — 23-year brand equity"}],
+   c:[{i:"🧑",l:"Young Riders"},{i:"🚕",l:"3W Operators"},{i:"🌍",l:"Export Markets"},{i:"⚡",l:"EV Buyers"}],
+   st:[{t:"Chetak EV Expansion",d:"Electric scooter scaling to 20+ cities — dedicated EV plant."},{t:"Premium Motorcycles",d:"Triumph-Bajaj partnership — 400cc+ bikes for premium segment."},{t:"Africa Dominance",d:"Deepening Africa distribution — 3W + 2W market leadership."}]},
+
+  {n:"Eicher Motors",t:"EICHERMOT",s:"Auto",sc:"var(--s-auto)",i:"🏍️",
+   o:"Royal Enfield — the world's most profitable mid-size motorcycle brand.",
+   fm:["Royal Enfield Design","Manufacturing","Global Dealers","₹ Revenue"],
+   fd:[{t:"Royal Enfield Motorcycles",u:"Classic, Meteor, Himalayan, Hunter, Super Meteor 650",h:1},{t:"Global Distribution",u:"India + 60+ countries — premium dealer experience",h:1},{t:"VE Commercial Vehicles (JV)",u:"Volvo-Eicher JV for trucks and buses",h:0},{t:"Revenue: ₹17,000 Cr+ (FY24)",u:"Royal Enfield ~85%, VECV ~15%",h:0}],
+   m:[{i:"🏍️",t:"Brand Cult",x:"Royal Enfield = riding culture — passionate community, not just a bike"},{i:"💰",t:"Pricing Power",x:"Mid-size segment dominance — 90%+ share in 250-750cc in India"},{i:"🌍",t:"Global Aspirations",x:"Growing in Europe, Americas, ASEAN — premium middleweight niche"}],
+   c:[{i:"🧑",l:"Enthusiasts"},{i:"🌍",l:"Global Riders"},{i:"🏙️",l:"Urban Riders"},{i:"🏔️",l:"Adventure Touring"}],
+   st:[{t:"Himalayan 450",d:"All-new adventure platform — competing globally with KTM, BMW."},{t:"650 Twins Expansion",d:"Super Meteor, Shotgun 650 — building premium franchise."},{t:"CKD/SKD Plants",d:"Assembly plants in Thailand, Brazil — localizing for global markets."}]},
+
+  // ── TELECOM ──
+  {n:"Bharti Airtel",t:"BHARTIARTL",s:"Telecom",sc:"var(--s-telecom)",i:"📶",
+   o:"India's premium telecom — winning the ARPU war with quality-first strategy.",
+   fm:["Spectrum + Towers","Mobile + Broadband","Monthly Recharges","₹ Revenue"],
+   fd:[{t:"Mobile Services (India)",u:"370M+ subscribers — highest ARPU (~₹211)",h:1},{t:"Airtel Business (B2B)",u:"Enterprise connectivity, cloud, security, IoT",h:1},{t:"Homes (Xstream Fiber)",u:"7M+ connected homes — broadband",h:0},{t:"Africa Operations",u:"Airtel Africa — 150M+ subscribers, 14 countries",h:0},{t:"Revenue: ₹1.5L Cr+ (FY24)",u:"India Mobile ~65%, Africa ~28%",h:0}],
+   m:[{i:"📊",t:"Premium ARPU",x:"Highest ARPU — quality subscriber base drives better unit economics"},{i:"🌍",t:"Africa Growth",x:"Fastest-growing telecom in Africa — massive underpenetrated market"},{i:"🏗️",t:"Network Quality",x:"#1 in network rankings — customer stickiness"}],
+   c:[{i:"📱",l:"Mobile Users"},{i:"🏢",l:"Enterprise"},{i:"🏠",l:"Broadband"},{i:"🌍",l:"Africa"}],
+   st:[{t:"5G Monetisation",d:"500+ cities — enterprise use cases and fixed wireless access."},{t:"Tariff Hikes",d:"ARPU target ₹300+ for sustainable returns."},{t:"Airtel Payments Bank",d:"Building digital payments and fintech revenue."}]},
+
+  // ── PHARMA & HEALTHCARE ──
+  {n:"Sun Pharma",t:"SUNPHARMA",s:"Pharma",sc:"var(--s-pharma)",i:"💊",
+   o:"India's largest pharma — from generics to specialty, serving patients globally.",
+   fm:["R&D + API","Generic & Specialty Drugs","Global Distribution","₹ Revenue"],
+   fd:[{t:"Generic Formulations",u:"1,500+ molecules — India + global markets",h:1},{t:"Specialty Portfolio",u:"Dermatology, oncology, ophthalmology — higher margins",h:1},{t:"Global Distribution",u:"US, India, Emerging Markets, Rest of World",h:0},{t:"Revenue: ₹50,000 Cr+ (FY24)",u:"India ~32%, US ~28%, EM ~18%",h:0}],
+   m:[{i:"🧪",t:"Specialty Pipeline",x:"Ilumya, Cequa, Winlevi — transitioning from generics to innovation"},{i:"🌏",t:"Geographic Spread",x:"100+ countries — diversified revenue"},{i:"🏭",t:"Vertical Integration",x:"API to formulation in-house — cost advantage"}],
+   c:[{i:"🏥",l:"Hospitals"},{i:"💊",l:"Pharmacies"},{i:"👨‍⚕️",l:"Doctors"},{i:"🏛️",l:"Govt Programs"}],
+   st:[{t:"Specialty Focus",d:"US portfolio shifting to high-margin specialty drugs."},{t:"India Chronic",d:"Cardiology, diabetes, neuro — growing faster than market."},{t:"Taro Integration",d:"US subsidiary for complex generics and OTC."}]},
+
+  {n:"Cipla",t:"CIPLA",s:"Pharma",sc:"var(--s-pharma)",i:"💉",
+   o:"India's most trusted pharma brand — from anti-HIV generics to respiratory leadership.",
+   fm:["API + Formulation","Branded + Generic Drugs","India + Global Markets","₹ Revenue"],
+   fd:[{t:"India Branded Generics",u:"Respiratory, cardiac, anti-infective — strong prescriber relationships",h:1},{t:"US Generics",u:"Complex generics, respiratory, peptides",h:1},{t:"South Africa & Emerging Markets",u:"Private market leadership in SA",h:0},{t:"Revenue: ₹25,000 Cr+ (FY24)",u:"India ~40%, US/NA ~25%, SA ~15%",h:0}],
+   m:[{i:"🫁",t:"Respiratory Leader",x:"India's #1 respiratory player — inhalers, nebulizers, anti-asthma"},{i:"🤝",t:"Doctor Trust",x:"Cipla brand = quality generics — decades of prescriber loyalty"},{i:"🌍",t:"Africa Presence",x:"Largest pharma in South Africa private market"}],
+   c:[{i:"🫁",l:"Respiratory Pts"},{i:"👨‍⚕️",l:"Prescribers"},{i:"🌍",l:"Africa Markets"},{i:"🏥",l:"Hospitals"}],
+   st:[{t:"Complex Generics",d:"Peptide injectables, respiratory devices — higher barriers to entry."},{t:"US Pivot",d:"Moving from commoditized to differentiated US generics."},{t:"Digital Health",d:"Cipla Health — OTC, wellness, consumer healthcare expansion."}]},
+
+  {n:"Dr. Reddy's Laboratories",t:"DRREDDY",s:"Pharma",sc:"var(--s-pharma)",i:"🔬",
+   o:"India's innovation-focused pharma — leading in complex generics and biosimilars.",
+   fm:["R&D (Complex Generics)","Manufacturing","US + India + EM","₹ Revenue"],
+   fd:[{t:"Global Generics (US + India + EM)",u:"Complex molecules, biosimilars, OTC",h:1},{t:"PSAI (API Manufacturing)",u:"Active ingredients for own use + third-party",h:0},{t:"Proprietary Products",u:"Novel drug research + biosimilar pipeline",h:1},{t:"Revenue: ₹27,000 Cr+ (FY24)",u:"North America ~42%, India ~19%, EM ~19%",h:0}],
+   m:[{i:"🔬",t:"R&D Capability",x:"Best-in-class complex generic development — injectables, biosimilars"},{i:"🏭",t:"Manufacturing Scale",x:"Vertically integrated — API to finished formulations"},{i:"📋",t:"US FDA Track Record",x:"Strong regulatory compliance — 27+ approved ANDAs pending launch"}],
+   c:[{i:"🏥",l:"US Hospitals"},{i:"💊",l:"Indian Pharmacies"},{i:"🌍",l:"EM Distributors"},{i:"🔬",l:"Pharma Companies"}],
+   st:[{t:"Biosimilars Push",d:"Multiple biosimilar launches — rituximab, adalimumab pipeline."},{t:"US Specialty",d:"Building branded specialty portfolio alongside generics."},{t:"MedTech Entry",d:"Medical devices and diagnostics as adjacent growth."}]},
+
+  {n:"Apollo Hospitals",t:"APOLLOHOSP",s:"Healthcare",sc:"var(--s-pharma)",i:"🏥",
+   o:"India's largest hospital chain — from patient care to digital health.",
+   fm:["Hospital Services","Pharmacy Retail","Digital Health","₹ Revenue"],
+   fd:[{t:"Hospital Operations",u:"71+ hospitals, 10,000+ beds — tertiary & quaternary care",h:1},{t:"Apollo Pharmacy",u:"5,800+ pharmacy outlets — India's largest chain",h:1},{t:"Apollo 24/7 (Digital)",u:"Teleconsultation, diagnostics, e-pharmacy",h:0},{t:"Revenue: ₹19,000 Cr+ (FY24)",u:"Healthcare ~60%, Pharmacy ~30%, Digital ~10%",h:0}],
+   m:[{i:"🏥",t:"Brand Trust",x:"Apollo = premium healthcare in India — 40+ year brand in hospital care"},{i:"💊",t:"Pharmacy Network",x:"5,800+ pharmacies — captive distribution for diagnostics, wellness"},{i:"📱",t:"Digital Platform",x:"Apollo 24/7 — omnichannel health ecosystem"}],
+   c:[{i:"👤",l:"Patients"},{i:"🌍",l:"Medical Tourists"},{i:"🏢",l:"Corporate Health"},{i:"👶",l:"Families"}],
+   st:[{t:"Digital Integration",d:"Apollo 24/7 — connecting hospitals, pharmacies, diagnostics digitally."},{t:"Tier 2/3 Expansion",d:"Asset-light clinics and diagnostics in smaller cities."},{t:"Health Insurance",d:"Apollo Munich integration — capturing the full health value chain."}]},
+
+  {n:"Max Healthcare",t:"MAXHEALTH",s:"Healthcare",sc:"var(--s-pharma)",i:"🏨",
+   o:"Delhi-NCR's dominant hospital chain — rapid pan-India expansion.",
+   fm:["Hospital Beds","Surgeries & Care","Insurance Tie-ups","₹ Revenue"],
+   fd:[{t:"Hospital Network",u:"17+ hospitals, 4,000+ beds — NCR + North India",h:1},{t:"High-acuity Services",u:"Oncology, cardiac, neuro, organ transplants — tertiary care",h:1},{t:"International Patients",u:"Medical tourism from Middle East, Africa, CIS",h:0},{t:"Revenue: ₹7,000 Cr+ (FY24)",u:"Occupancy ~75%, ARPOB growing double-digit",h:0}],
+   m:[{i:"🏥",t:"NCR Dominance",x:"Largest private hospital chain in Delhi-NCR — prime locations"},{i:"💰",t:"Highest Margins",x:"EBITDA margin 27%+ — among the most profitable hospital chains"},{i:"📈",t:"ARPOB Growth",x:"Revenue per occupied bed consistently rising via case-mix improvement"}],
+   c:[{i:"👤",l:"Patients"},{i:"🌍",l:"Intl Patients"},{i:"🏢",l:"Corporate"},{i:"💰",l:"HNI/Premium"}],
+   st:[{t:"Pan-India Expansion",d:"Acquisitions beyond NCR — Nagpur, Lucknow, Mohali."},{t:"Bed Addition",d:"Adding 3,000+ beds over next 3-4 years — organic + acquisitions."},{t:"O&M Model",d:"Operate & manage contracts — asset-light hospital growth."}]},
+
+  // ── ENERGY & OIL ──
+  {n:"NTPC",t:"NTPC",s:"Power",sc:"var(--s-power)",i:"⚡",
+   o:"India's largest power generator — fueling the nation's electricity needs.",
+   fm:["Coal Sourcing","Power Generation","Regulated Tariffs","₹ Revenue"],
+   fd:[{t:"Coal-based Thermal Power",u:"Largest fleet — 70+ GW installed capacity",h:1},{t:"Regulated Tariff (Cost-plus)",u:"Guaranteed return on equity — CERC regulated",h:1},{t:"Renewables (Solar + Wind)",u:"Targeting 60 GW RE by 2032",h:0},{t:"Revenue: ₹1.8L Cr+ (FY24)",u:"Thermal ~85%, Renewables ~5%, Others ~10%",h:0}],
+   m:[{i:"⚡",t:"Scale",x:"70+ GW — single largest power generator, critical national infrastructure"},{i:"📋",t:"Regulated Returns",x:"Cost-plus model = guaranteed ~15.5% RoE regardless of market conditions"},{i:"⛏️",t:"Fuel Security",x:"Captive coal mines + Coal India linkages — reliable fuel supply"}],
+   c:[{i:"🏛️",l:"State Discoms"},{i:"🏭",l:"Industrial"},{i:"🏢",l:"Commercial"},{i:"🏘️",l:"Residential"}],
+   st:[{t:"RE Pivot",d:"60 GW renewable target by 2032 — solar, wind, green hydrogen."},{t:"BESS",d:"₹5,800 Cr battery energy storage investment approved."},{t:"Green Hydrogen",d:"Pilot projects for green hydrogen production at power plants."}]},
+
+  {n:"Power Grid Corp",t:"POWERGRID",s:"Power",sc:"var(--s-power)",i:"🔌",
+   o:"India's power transmission backbone — wires that connect every generator to every consumer.",
+   fm:["Transmission Lines","Regulated Tariffs","InvIT Model","₹ Revenue"],
+   fd:[{t:"Transmission Infrastructure",u:"1,72,000+ circuit km — India's central transmission utility",h:1},{t:"Regulated Returns (CERC)",u:"Cost-plus tariff — guaranteed ~15.5% RoE on equity",h:1},{t:"Telecom (PGCIL)",u:"Fiber optic network on transmission towers",h:0},{t:"Revenue: ₹46,000 Cr+ (FY24)",u:"Transmission ~95%, Consulting + Telecom ~5%",h:0}],
+   m:[{i:"🔌",t:"Natural Monopoly",x:"Central transmission utility — no competition in inter-state power transmission"},{i:"📋",t:"Regulated Returns",x:"CERC-regulated returns — predictable, stable cash flows"},{i:"🏗️",t:"Capex Engine",x:"Continuous capex for grid expansion = growing regulated equity base"}],
+   c:[{i:"🏛️",l:"Central/State Govts"},{i:"⚡",l:"Generators"},{i:"🏭",l:"Industrial Consumers"},{i:"🏘️",l:"Households"}],
+   st:[{t:"InvIT Model",d:"Power Grid InvIT — monetizing completed assets for capital recycling."},{t:"RE Integration",d:"Building green energy corridors for solar/wind evacuation."},{t:"Smart Grid",d:"Digital substations, SCADA — technology-led grid modernization."}]},
+
+  {n:"ONGC",t:"ONGC",s:"Energy",sc:"var(--s-energy)",i:"🛢️",
+   o:"India's largest oil & gas explorer — the upstream backbone of India's energy security.",
+   fm:["Exploration","Crude + Gas Production","Sale to Refiners","₹ Revenue"],
+   fd:[{t:"Exploration & Drilling",u:"Onshore + offshore blocks — Bombay High, KG Basin",h:0},{t:"Crude Oil Production",u:"India's largest producer — ~50% domestic crude output",h:1},{t:"Natural Gas Production",u:"Key supplier to fertilizer, power, CGD sectors",h:0},{t:"Subsidiaries (MRPL, HPCL, OVL)",u:"ONGC Videsh (overseas), MRPL & HPCL (refining)",h:1},{t:"Revenue: ₹6.5L Cr+ consolidated (FY24)",u:"Upstream ~40%, Refining (HPCL/MRPL) ~55%",h:0}],
+   m:[{i:"⛽",t:"Monopoly Producer",x:"~50% of India's domestic crude — irreplaceable strategic asset"},{i:"🏛️",t:"Govt Backing",x:"PSU with strategic national importance — access to blocks and licenses"},{i:"🌏",t:"Overseas Assets",x:"ONGC Videsh — exploration assets across 15+ countries"}],
+   c:[{i:"🏭",l:"Refineries"},{i:"⚡",l:"Power Plants"},{i:"🏭",l:"Fertilizer Cos"},{i:"🏛️",l:"Government"}],
+   st:[{t:"Deep Water Push",d:"KG Basin deep water — increasing domestic gas production."},{t:"HPCL Integration",d:"Leveraging refining subsidiary for integrated oil value chain."},{t:"Energy Transition",d:"Green hydrogen, offshore wind, carbon capture pilots."}]},
+
+  {n:"Coal India",t:"COALINDIA",s:"Energy",sc:"var(--s-energy)",i:"⛏️",
+   o:"World's largest coal producer — supplying 80%+ of India's coal needs.",
+   fm:["Mining Operations","Coal Production","Sale to Power Plants","₹ Revenue"],
+   fd:[{t:"Open-cast & Underground Mining",u:"8 subsidiary companies across India",h:0},{t:"Coal Production (700+ MT/year)",u:"World's largest — 80%+ of India's coal supply",h:1},{t:"Sale via e-Auction + FSA",u:"Long-term fuel supply agreements with power plants",h:1},{t:"Revenue: ₹1.4L Cr+ (FY24)",u:"E-auction ~25% (higher price), FSA ~75%",h:0}],
+   m:[{i:"⛏️",t:"Monopoly Producer",x:"80%+ of India's coal — near-monopoly with massive reserves"},{i:"💰",t:"Cash Machine",x:"Minimal capex needs, high dividends — consistent 5-7% yield"},{i:"🏛️",t:"Strategic Asset",x:"Government-controlled — energy security critical role"}],
+   c:[{i:"⚡",l:"Power Plants"},{i:"🏭",l:"Steel/Cement"},{i:"🏛️",l:"Government"},{i:"🏭",l:"Industrial"}],
+   st:[{t:"Production Growth",d:"Targeting 1 billion tonnes by FY26 — capacity expansion."},{t:"Diversification",d:"Solar mining, aluminium smelting — beyond coal."},{t:"Coal Gasification",d:"Surface coal gasification — transitioning coal use beyond burning."}]},
+
+  // ── METALS & MINING ──
+  {n:"Tata Steel",t:"TATASTEEL",s:"Metals",sc:"var(--s-metals)",i:"🔩",
+   o:"India's steel pioneer — from Jamshedpur since 1907, now a global steel major.",
+   fm:["Iron Ore + Coal","Steelmaking","Auto/Infra/Construction","₹ Revenue"],
+   fd:[{t:"Captive Iron Ore & Coal Mines",u:"70%+ raw material self-sufficiency",h:1},{t:"Integrated Steelmaking",u:"Jamshedpur, Kalinganagar — 21 MTPA India",h:1},{t:"Value-added Products",u:"Auto-grade steel, Tata Tiscon, Steelium",h:0},{t:"Revenue: ₹2.3L Cr+ (FY24)",u:"India ~60%, Europe ~35%",h:0}],
+   m:[{i:"⛏️",t:"Captive Resources",x:"Own mines — lowest cost steel producer in India"},{i:"🏗️",t:"Scale",x:"21 MTPA India + growing — economies of scale"},{i:"🏷️",t:"Branded Steel",x:"Tata Tiscon, Steelium — rare brand in commodities"}],
+   c:[{i:"🚗",l:"Automakers"},{i:"🏗️",l:"Construction"},{i:"🏭",l:"Industrial"},{i:"🏛️",l:"Infra"}],
+   st:[{t:"Europe Restructuring",d:"UK ops transitioning to green steelmaking via EAFs."},{t:"40 MTPA Target",d:"Kalinganagar Phase 2 — expanding India capacity."},{t:"Green Steel",d:"Hydrogen steelmaking, carbon capture — net-zero by 2045."}]},
+
+  {n:"JSW Steel",t:"JSWSTEEL",s:"Metals",sc:"var(--s-metals)",i:"🏗️",
+   o:"India's largest steel producer by capacity — Sajjan Jindal's growth machine.",
+   fm:["Imported + Domestic Ore","Steelmaking","Flat + Long Products","₹ Revenue"],
+   fd:[{t:"Integrated Steel Plants",u:"Vijayanagar, Dolvi, Salem — 28+ MTPA capacity",h:1},{t:"Flat Products (Auto/Appliance)",u:"HR, CR, galvanized, coated steel — value-added",h:1},{t:"Long Products (Infra)",u:"TMT bars, wire rods — construction segment",h:0},{t:"Revenue: ₹1.7L Cr+ (FY24)",u:"Flat products ~60%, Long ~25%, Others ~15%",h:0}],
+   m:[{i:"🏭",t:"Largest Capacity",x:"28+ MTPA — India's largest single steel producer by installed capacity"},{i:"📊",t:"Product Mix",x:"High value-added product share — auto-grade, coated, galvanized"},{i:"📈",t:"Growth Track Record",x:"From 1 MTPA to 28+ MTPA in 20 years — unmatched expansion speed"}],
+   c:[{i:"🚗",l:"Auto OEMs"},{i:"🏗️",l:"Construction"},{i:"📦",l:"Packaging"},{i:"🏭",l:"Appliance Makers"}],
+   st:[{t:"Capacity Expansion",d:"Targeting 40 MTPA by FY27 — organic + acquisitions."},{t:"Coated Products",d:"Growing galvanized, color-coated for higher margins."},{t:"Green Steel",d:"India's first green steel brand — using renewable energy."}]},
+
+  {n:"Hindalco Industries",t:"HINDALCO",s:"Metals",sc:"var(--s-metals)",i:"🪨",
+   o:"Global aluminium & copper leader — Aditya Birla Group's metals flagship, includes Novelis.",
+   fm:["Bauxite/Copper Mining","Smelting + Rolling","Auto/Packaging (Novelis)","₹ Revenue"],
+   fd:[{t:"Aluminium (India)",u:"Bauxite mining → alumina → primary aluminium → rolled products",h:0},{t:"Copper (India)",u:"Custom smelting — Birla Copper, Dahej",h:0},{t:"Novelis (Global Subsidiary)",u:"World's largest aluminium rolling company — beverage cans, auto sheets",h:1},{t:"Revenue: ₹2.2L Cr+ (FY24)",u:"Novelis ~60%, Aluminium ~25%, Copper ~15%",h:0}],
+   m:[{i:"🏭",t:"Novelis",x:"World's #1 aluminium rolling company — supplies to Coca-Cola, auto OEMs globally"},{i:"♻️",t:"Recycling",x:"Novelis recycles 60B+ cans/year — sustainability + cost advantage"},{i:"🌏",t:"Global Diversification",x:"Operations in 10 countries — India, US, Europe, Korea, Brazil"}],
+   c:[{i:"🥤",l:"Beverage Cos"},{i:"🚗",l:"Auto OEMs"},{i:"📦",l:"Packaging"},{i:"🏗️",l:"Construction"}],
+   st:[{t:"Novelis IPO",d:"Planned US IPO of Novelis — value unlocking for shareholders."},{t:"Auto Aluminium",d:"Auto body sheet for EVs — lightweight advantage over steel."},{t:"India Smelter Expansion",d:"Aditya smelter expansion — increasing low-cost India aluminium."}]},
+
+  {n:"Adani Enterprises",t:"ADANIENT",s:"Conglomerate",sc:"var(--s-conglom)",i:"🏢",
+   o:"Adani Group's flagship incubator — airports, green energy, data centers, and more.",
+   fm:["Incubation of New Biz","Airports + Mining","Green Energy + Data Centers","₹ Revenue"],
+   fd:[{t:"Integrated Resource Management",u:"Coal trading, mining services — cash cow",h:0},{t:"Airport Operations",u:"8 airports including Mumbai, Ahmedabad, Lucknow",h:1},{t:"Green Hydrogen / Solar Mfg",u:"Adani New Industries — solar cells, wind, green H2",h:1},{t:"Data Centers + Roads",u:"AdaniConneX (JV with EdgeConneX) + road projects",h:0},{t:"Revenue: ₹97,000 Cr+ (FY24)",u:"IRM ~70%, Airports ~7%, New Energy ~5%",h:0}],
+   m:[{i:"🏗️",t:"Incubator Model",x:"Incubates new businesses, matures them, and spins off — repeatable value creation"},{i:"✈️",t:"Airport Monopoly",x:"25%+ of India's passenger traffic — long-term concessions"},{i:"🌱",t:"Green First-mover",x:"Largest green hydrogen commitment globally — ₹5L Cr+ investment pipeline"}],
+   c:[{i:"✈️",l:"Air Passengers"},{i:"🏭",l:"Industrial"},{i:"☁️",l:"Cloud/Data"},{i:"🏛️",l:"Government"}],
+   st:[{t:"Green Hydrogen",d:"World's largest green H2 ecosystem — electrolyzers, solar, wind."},{t:"Airport Monetisation",d:"Duty-free, lounge, cargo — non-aero revenue growth."},{t:"Data Center Build",d:"1 GW+ data center capacity across India."}]},
+
+  // ── INFRASTRUCTURE ──
+  {n:"Larsen & Toubro",t:"LT",s:"Infrastructure",sc:"var(--s-infra)",i:"🏗️",
+   o:"India's engineering & construction giant — building the nation's infrastructure.",
+   fm:["Project Orders","EPC Execution","IT + Financial Services","₹ Revenue"],
+   fd:[{t:"Infrastructure Projects",u:"Roads, metros, airports, water — India's largest EPC player",h:1},{t:"Hydrocarbon (Energy)",u:"Offshore platforms, refineries, pipelines",h:0},{t:"IT & Technology Services",u:"LTIMindtree, L&T Technology Services — listed subsidiaries",h:1},{t:"Financial Services",u:"L&T Finance — retail lending",h:0},{t:"Revenue: ₹2.4L Cr+ (FY24)",u:"Infra ~40%, IT ~25%, Others ~35%",h:0}],
+   m:[{i:"🏗️",t:"Execution Capability",x:"India's largest EPC — no other company can deliver at this scale and complexity"},{i:"📋",t:"Order Book",x:"₹4.5L Cr+ order book — multi-year revenue visibility"},{i:"🖥️",t:"IT Subsidiaries",x:"LTIMindtree + LTTS = high-margin tech revenue stream"}],
+   c:[{i:"🏛️",l:"Government"},{i:"🛢️",l:"Energy Cos"},{i:"🏢",l:"Corporates"},{i:"🌍",l:"Global EPC"}],
+   st:[{t:"Middle East Mega Projects",d:"Saudi, UAE infrastructure — growing international order book."},{t:"Data Centers",d:"Building hyperscale data centers as new infra vertical."},{t:"Semiconductor Fab",d:"L&T Semiconductor — entering chip manufacturing ecosystem."}]},
+
+  {n:"Adani Ports & SEZ",t:"ADANIPORTS",s:"Infrastructure",sc:"var(--s-infra)",i:"🚢",
+   o:"India's largest private port operator — handling 25%+ of India's port cargo.",
+   fm:["Port Concessions","Cargo Handling","Logistics + SEZ","₹ Revenue"],
+   fd:[{t:"Port Operations",u:"13+ ports/terminals — Mundra (India's largest), Dhamra, Gangavaram",h:1},{t:"Cargo Handling Volumes",u:"400+ MMT/year — 25%+ of India's total port volumes",h:1},{t:"Logistics & Warehousing",u:"APSEZ logistics — rail, trucking, warehousing",h:0},{t:"Revenue: ₹26,000 Cr+ (FY24)",u:"Port ops ~85%, Logistics ~10%, SEZ ~5%",h:0}],
+   m:[{i:"🚢",t:"Port Network",x:"India's largest — 13+ ports strategically located on both coasts"},{i:"📊",t:"Volume Leadership",x:"25%+ market share — network effects attract more shipping lines"},{i:"🏗️",t:"Concession Moat",x:"30-year port concessions — near-impossible to replicate"}],
+   c:[{i:"🚢",l:"Shipping Lines"},{i:"🏭",l:"EXIM Trade"},{i:"🛢️",l:"Energy Cos"},{i:"🏢",l:"SEZ Tenants"}],
+   st:[{t:"Vizhinjam Completion",d:"India's first transshipment port — competing with Colombo, Singapore."},{t:"Logistics Integration",d:"Port-to-door — building end-to-end logistics."},{t:"International Ports",d:"Haifa (Israel), Colombo — going global."}]},
+
+  {n:"Grasim Industries",t:"GRASIM",s:"Diversified",sc:"var(--s-cement)",i:"🏭",
+   o:"Aditya Birla Group flagship — VSF, chemicals, cement (UltraTech), and now paints.",
+   fm:["VSF/Chemicals","Cement (UltraTech)","Paints (Birla Opus)","₹ Revenue"],
+   fd:[{t:"Viscose Staple Fibre (VSF)",u:"India's largest — textile raw material",h:0},{t:"Chemicals (Caustic Soda)",u:"Chlor-alkali — largest in India",h:0},{t:"UltraTech Cement (Subsidiary)",u:"India's largest cement — 150+ MTPA capacity",h:1},{t:"Birla Opus Paints",u:"New ₹10,000 Cr investment — entering decorative paints",h:1},{t:"Revenue: ₹28,000 Cr+ standalone (FY24)",u:"VSF ~30%, Chemicals ~40%, Others ~30%",h:0}],
+   m:[{i:"🏭",t:"Diversified Base",x:"Multiple businesses reduce cyclicality — chemicals, fibre, cement, paints"},{i:"🧱",t:"UltraTech",x:"India's largest cement company as subsidiary — enormous hidden value"},{i:"🎨",t:"Paints Entry",x:"₹10,000 Cr greenfield — disrupting Asian Paints' dominance"}],
+   c:[{i:"👗",l:"Textile Mills"},{i:"🏗️",l:"Construction"},{i:"🏠",l:"Homeowners"},{i:"🏭",l:"Industrial"}],
+   st:[{t:"Birla Opus Paints",d:"₹10,000 Cr investment — 60+ depots, direct attack on Asian Paints."},{t:"Financial Services",d:"Aditya Birla Capital — finserv business within Grasim."},{t:"B2B E-Commerce",d:"Building materials digital marketplace."}]},
+
+  {n:"UltraTech Cement",t:"ULTRACEMCO",s:"Cement",sc:"var(--s-cement)",i:"🧱",
+   o:"India's largest cement company — Aditya Birla Group's cement giant.",
+   fm:["Limestone Mining","Cement Manufacturing","Dealer Distribution","₹ Revenue"],
+   fd:[{t:"Limestone Mining & Manufacturing",u:"100+ plants — 150+ MTPA capacity",h:1},{t:"Cement & RMC Distribution",u:"UltraTech, Birla White, UltraTech Building Products",h:1},{t:"Ready-Mix Concrete (RMC)",u:"200+ RMC plants across India",h:0},{t:"Revenue: ₹67,000 Cr+ (FY24)",u:"Grey cement ~85%, White cement ~5%, RMC ~10%",h:0}],
+   m:[{i:"🏭",t:"Scale Leadership",x:"150+ MTPA — India's largest, 2x the next competitor"},{i:"🚛",t:"Distribution",x:"100,000+ dealers — widest cement distribution network"},{i:"⛏️",t:"Limestone Reserves",x:"Captive mines with decades of reserves — raw material security"}],
+   c:[{i:"🏗️",l:"Builders"},{i:"🏠",l:"Homeowners"},{i:"🏛️",l:"Infra Projects"},{i:"🏭",l:"Industrial"}],
+   st:[{t:"Capacity Addition",d:"Targeting 200 MTPA by FY27 — organic + Kesoram acquisition."},{t:"Green Cement",d:"Blended cement, AFR use, waste heat recovery for lower carbon."},{t:"Premiumisation",d:"Building products (waterproofing, tiles, admixtures) beyond cement."}]},
+
+  {n:"Titan Company",t:"TITAN",s:"Consumer",sc:"var(--s-consumer)",i:"💎",
+   o:"India's lifestyle giant — Tanishq jewellery, Titan watches, Fastrack, and more.",
+   fm:["Design + Gold Sourcing","Branded Products","Retail Stores","₹ Revenue"],
+   fd:[{t:"Jewellery (Tanishq)",u:"India's #1 jewellery brand — 500+ stores",h:1},{t:"Watches & Wearables",u:"Titan, Fastrack, Sonata — market leader",h:0},{t:"EyeCare (Titan EyePlus)",u:"800+ optical stores — growing eyewear chain",h:0},{t:"Revenue: ₹51,000 Cr+ (FY24)",u:"Jewellery ~88%, Watches ~5%, EyeCare ~4%",h:0}],
+   m:[{i:"💎",t:"Tanishq Brand",x:"Only national jewellery brand with trust — category disruptor"},{i:"🏪",t:"Retail Network",x:"2,800+ stores across brands — physical retail moat"},{i:"🏷️",t:"Tata Pedigree",x:"Tata Group trust + Titan design = powerful consumer brand"}],
+   c:[{i:"👰",l:"Bridal"},{i:"💎",l:"Jewellery Buyers"},{i:"⌚",l:"Watch Buyers"},{i:"👓",l:"EyeCare"}],
+   st:[{t:"Tanishq Expansion",d:"1,000-store target — expanding in Tier 2/3 cities."},{t:"International",d:"Tanishq stores in US, UAE, Singapore — global ambitions."},{t:"Caratlane",d:"Acquired Caratlane — online-first jewellery brand."}]},
+
+  {n:"Asian Paints",t:"ASIANPAINT",s:"Consumer",sc:"var(--s-consumer)",i:"🎨",
+   o:"India's undisputed paint king — present in every hardware store in the country.",
+   fm:["Chemical Sourcing","Paint Manufacturing","50K+ Dealer Outlets","₹ Revenue"],
+   fd:[{t:"Paint Manufacturing",u:"27 plants globally — decorative + industrial",h:0},{t:"Decorative Paints",u:"55%+ market share — Asian Paints, Berger, Apcolite, Royale",h:1},{t:"Home Décor Services",u:"Beautiful Homes service, waterproofing, modular kitchens",h:0},{t:"Revenue: ₹35,000 Cr+ (FY24)",u:"Decorative ~85%, Industrial ~10%, Home Décor ~5%",h:0}],
+   m:[{i:"🏪",t:"Distribution King",x:"50,000+ dealer outlets — most extensive paint distribution in India"},{i:"🎨",t:"Brand Dominance",x:"55%+ market share — twice the next competitor"},{i:"🔧",t:"Tinting Machines",x:"40,000+ tinting machines at dealers — capital lock-in"}],
+   c:[{i:"🏠",l:"Homeowners"},{i:"🏗️",l:"Builders"},{i:"🎨",l:"Contractors"},{i:"🏢",l:"Corporates"}],
+   st:[{t:"Home Décor Pivot",d:"Beautiful Homes — moving beyond paints to full home interior solutions."},{t:"Defending Moat",d:"Fighting Birla Opus, JSW Paints — increased ad spend and dealer retention."},{t:"Waterproofing",d:"SmartCare brand — adjacent high-growth category."}]},
+
+  // ── SERVICES & OTHERS ──
+  {n:"Bharti Airtel",t:"BHARTIARTL_dup",s:"skip",sc:"",i:"",o:"",fm:[],fd:[],m:[],c:[],st:[]},
+
+  {n:"IndiGo (InterGlobe Aviation)",t:"INDIGO",s:"Aviation",sc:"var(--s-services)",i:"✈️",
+   o:"India's dominant airline — 60%+ domestic market share with a low-cost, efficient model.",
+   fm:["Aircraft Leasing","Ticket Sales","Ancillary Revenue","₹ Revenue"],
+   fd:[{t:"Fleet Operations",u:"370+ aircraft (A320neo family) — India's largest",h:1},{t:"Passenger Revenue",u:"Domestic + International — 100M+ passengers/year",h:1},{t:"Ancillary Revenue",u:"Baggage, meals, seat selection, cargo, 6E Rewards",h:0},{t:"Revenue: ₹61,000 Cr+ (FY24)",u:"Domestic ~72%, International ~22%, Cargo ~6%",h:0}],
+   m:[{i:"✈️",t:"Cost Leadership",x:"Lowest CASK in Indian aviation — single aircraft type (A320) reduces costs"},{i:"📊",t:"Market Share",x:"60%+ domestic share — network effects and slot dominance at airports"},{i:"🔧",t:"Fleet Simplicity",x:"Single A320neo family — lower training, maintenance, spare parts costs"}],
+   c:[{i:"👤",l:"Leisure Travellers"},{i:"🏢",l:"Business"},{i:"🌍",l:"International"},{i:"📦",l:"Cargo"}],
+   st:[{t:"International Expansion",d:"Wide-body A350 orders — long-haul routes to Europe, Asia."},{t:"IndiGo Stretch",d:"Business class product for premium domestic travellers."},{t:"CodeShares",d:"Turkish Airlines, codeshare partners — connecting traffic."}]},
+
+  {n:"Eternal (Zomato)",t:"ETERNAL",s:"Consumer Services",sc:"var(--s-services)",i:"🍕",
+   o:"India's food delivery + quick commerce giant — from food to groceries in 10 minutes.",
+   fm:["Restaurants/Brands","Food/Q-Commerce Delivery","Commission + Ads","₹ Revenue"],
+   fd:[{t:"Food Delivery",u:"India's #1 — commission from restaurants + delivery fees",h:1},{t:"Blinkit (Quick Commerce)",u:"10-minute grocery/essentials delivery — fastest growing",h:1},{t:"Hyperpure (B2B Supply)",u:"Restaurant supply chain — ingredients, packaging",h:0},{t:"Revenue: ₹16,000 Cr+ (FY24)",u:"Food delivery ~60%, Blinkit ~25%, Others ~15%",h:0}],
+   m:[{i:"🏍️",t:"Delivery Network",x:"300,000+ delivery partners — largest fleet for food + grocery"},{i:"📱",t:"App Dominance",x:"Most-downloaded food app — consumer habit moat"},{i:"⚡",t:"Dark Store Network",x:"Blinkit's 700+ dark stores — 10-min delivery coverage"}],
+   c:[{i:"👤",l:"Urban Consumers"},{i:"🍽️",l:"Restaurants"},{i:"🏪",l:"Grocery Buyers"},{i:"🏢",l:"Offices"}],
+   st:[{t:"Blinkit Scaling",d:"Quick commerce growing 100%+ — becoming larger than food delivery."},{t:"Going Out",d:"Acquired Paytm's events business — dining out, ticketing."},{t:"Profitability",d:"Food delivery turned profitable — now driving Blinkit to breakeven."}]},
+
+  {n:"Bharat Electronics",t:"BEL",s:"Defence",sc:"var(--s-defence)",i:"🛡️",
+   o:"India's defence electronics champion — radars, sonars, EW systems, and more.",
+   fm:["Defence R&D","Manufacturing","Govt Procurement","₹ Revenue"],
+   fd:[{t:"Defence Electronics",u:"Radars, sonars, EW systems, missile systems",h:1},{t:"Government Orders (MoD)",u:"Sole supplier for many critical defence electronics",h:1},{t:"Non-Defence Diversification",u:"Smart cities, homeland security, cyber security, medical",h:0},{t:"Revenue: ₹20,000 Cr+ (FY24)",u:"Defence ~80%, Non-defence ~20%",h:0}],
+   m:[{i:"🛡️",t:"Govt Monopoly",x:"Designated supplier for critical defence electronics — no private competition for many items"},{i:"🔬",t:"R&D Depth",x:"DRDO partnership — co-develops cutting-edge defence technology"},{i:"📋",t:"Order Book",x:"₹75,000+ Cr order book — 3-4 years revenue visibility"}],
+   c:[{i:"🏛️",l:"Indian Armed Forces"},{i:"🌍",l:"Friendly Nations"},{i:"🏙️",l:"Smart City Projects"},{i:"🏥",l:"Hospitals"}],
+   st:[{t:"Make in India",d:"Beneficiary of defence indigenization — import substitution orders."},{t:"Export Growth",d:"Defence exports to friendly nations — growing order pipeline."},{t:"Non-Defence",d:"Smart cities, cyber, healthcare — diversifying revenue base."}]},
+];
+
+// Remove duplicate/placeholder entries
+const COMPANIES = C.filter(c => c.s !== "skip");
+
+// Extract sectors
+const SECTORS = [...new Set(COMPANIES.map(c => c.s))];
+const SECTOR_COLORS = {};
+COMPANIES.forEach(c => SECTOR_COLORS[c.s] = c.sc);
+
+// ═══ RENDER ═══
+function renderFilters() {
+  const f = document.getElementById('filters');
+  let h = `<button class="filter-btn active" data-sector="all">All</button>`;
+  SECTORS.forEach(s => {
+    h += `<button class="filter-btn" data-sector="${s}"><span class="filter-dot" style="background:${SECTOR_COLORS[s]}"></span>${s}</button>`;
+  });
+  f.innerHTML = h;
+  f.querySelectorAll('.filter-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      f.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      filterCards(b.dataset.sector);
+    });
+  });
+}
+
+function renderCards() {
+  const g = document.getElementById('grid');
+  g.innerHTML = COMPANIES.map((c,i) => `
+    <div class="cc" data-sector="${c.s}" data-name="${c.n.toLowerCase()}" data-index="${i}" onclick="expand(this)">
+      <button class="close-btn" onclick="event.stopPropagation();collapse(this.parentElement);">✕</button>
+      <div class="cc-head">
+        <div class="cc-icon" style="background:${c.sc}10;">${c.i}</div>
+        <div class="cc-info">
+          <h3>${c.n}</h3>
+          <span class="cc-sector" style="background:${c.sc}12;color:${c.sc};">${c.s}</span>
+        </div>
+      </div>
+      <p class="cc-one">"${c.o}"</p>
+      <div class="cc-flow">
+        <div class="fl">How They Make Money</div>
+        <div class="fs">${c.fm.map((s,j)=>`<span class="fst">${s}</span>${j<c.fm.length-1?'<span class="fa">→</span>':''}`).join('')}</div>
+      </div>
+      <div class="cc-hint">↓ Tap to explore full business model</div>
+      <div class="cc-exp">
+        <div class="exp-grid">
+          <div>
+            <div class="ds"><div class="dst">Revenue Flowchart</div>
+              <div class="fc">${c.fd.map((n,j)=>`<div class="fn${n.h?' hl':''}">${n.t}<small>${n.u}</small></div>${j<c.fd.length-1?'<div class="fcon"></div>':''}`).join('')}</div>
+            </div>
+          </div>
+          <div>
+            <div class="ds"><div class="dst">Competitive Moats</div>
+              <div class="ml">${c.m.map(m=>`<div class="mi"><span class="mi-i">${m.i}</span><div class="mi-t"><strong>${m.t}:</strong> ${m.x}</div></div>`).join('')}</div>
+            </div>
+            <div class="ds" style="margin-top:20px;"><div class="dst">Customer Segments</div>
+              <div class="segs">${c.c.map(x=>`<span class="seg"><span>${x.i}</span>${x.l}</span>`).join('')}</div>
+            </div>
+            <div class="ds" style="margin-top:20px;"><div class="dst">Recent Strategy Shifts</div>
+              <div class="sl">${c.st.map(s=>`<div class="si"><h5>${s.t}</h5><p>${s.d}</p></div>`).join('')}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('visibleCount').textContent = COMPANIES.length;
+}
+
+function expand(card) {
+  if(card.classList.contains('expanded')) return;
+  document.querySelectorAll('.cc.expanded').forEach(c=>c.classList.remove('expanded'));
+  card.classList.add('expanded');
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+function collapse(card) { card.classList.remove('expanded'); }
+
+function filterCards(sector) {
+  let v=0;
+  document.querySelectorAll('.cc').forEach(card => {
+    const match = sector==='all' || card.dataset.sector===sector;
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const nameMatch = !search || card.dataset.name.includes(search);
+    if(match && nameMatch) { card.style.display=''; v++; } else { card.style.display='none'; }
+    card.classList.remove('expanded');
+  });
+  document.getElementById('visibleCount').textContent = v;
+  // Show no results message
+  const existing = document.querySelector('.no-results');
+  if(existing) existing.remove();
+  if(v===0) {
+    document.getElementById('grid').insertAdjacentHTML('beforeend','<div class="no-results">No companies found. Try a different filter or search.</div>');
+  }
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('input', () => {
+  const activeFilter = document.querySelector('.filter-btn.active')?.dataset.sector || 'all';
+  filterCards(activeFilter);
+});
+
+// Init
+renderFilters();
+renderCards();
+</script>
+</body>
+</html>
